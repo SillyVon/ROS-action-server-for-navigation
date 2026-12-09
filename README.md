@@ -29,7 +29,7 @@ ROS Noetic with Gazebo, RViz and `xacro`.
 ```bash
 mkdir -p ~/ros_ws/src
 cd ~/ros_ws/src
-git clone https://github.com/SillyVon/RT-Assignment-II-_-2023.git
+git clone https://github.com/SillyVon/ROS-action-server-for-navigation.git
 cd ~/ros_ws
 catkin_make
 source devel/setup.bash
