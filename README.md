@@ -2,8 +2,6 @@
 
 A ROS 1 package (Python) in which a simulated mobile robot drives to a target set by the user, avoiding obstacles, in Gazebo. Built for the Research Track II course, Master’s in Robotics Engineering, University of Genoa.
 
-**Documentation:** https://sillyvon.github.io/RT-II-Assignment-Doc/
-
 ## What I built
 
 | Node | Role |
