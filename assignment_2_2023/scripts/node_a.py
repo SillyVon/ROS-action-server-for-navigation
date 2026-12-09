@@ -12,7 +12,7 @@ subscribes to:
     /odom
 
 Publishes to:
-    /Robot_state
+    /RobotState
 
 client : 
     /reaching_goal
@@ -30,8 +30,7 @@ from assignment_2_2023.msg import RobotState, PlanningFeedback
 from geometry_msgs.msg import Twist, Point, Pose
 from actionlib_msgs.msg import GoalStatus
 from nav_msgs.msg import Odometry
-import ipywidgets as widgets
-from IPython.display import display
+import sys
 
 
 def send_goal(client, x, y):
@@ -103,50 +102,38 @@ def odom_callback(odom_msg, robot_state_pub):
 
    
 
-def main ():
+def main():
     """
-    Main function
-
-    This function initializes the node, creates the SimpleActionClient, and subscribes to the odometry topic. It also contains the main loop that allows the user to set a goal for the robot to reach and to cancel the goal if needed. The user can also request the robot's current position and velocity.
-
+    Initializes the node, publishes the robot state from odometry and
+    lets the user set or cancel a goal from the terminal.
     """
-
     rospy.init_node('robot_controller')
-
-    # Create the SimpleActionClient, passing the type of the action to the constructor.
-    #client = actionlib.SimpleActionClient('/reaching_goal',assignment_2_2023.msg.PlanningAction)
-    """ instance of the SimpleActionClient class that will be used to send goals to the action server.
-    """
-    # Waits until the action server has started up and started listening for goals.
-    #client.wait_for_server()
-
-    # publisher to the Robot_State custom message 
-    robot_state_pub = rospy.Publisher('/Robot_state', RobotState, queue_size=10)
-    """ instance of the Publisher class that will be used to publish the robot's position and velocity information.
-    """
-
-    # subscriber to the odometry topic
-        odom_sub = rospy.Subscriber('/odom', Odometry, odom_callback, robot_state_pub, queue_size=1)
-    """ instance of the Subscriber class that will be used to subscribe to the odometry topic and get the robot's position and velocity information.
-    """
+    client = actionlib.SimpleActionClient('/reaching_goal', assignment_2_2023.msg.PlanningAction)
+    client.wait_for_server()
+    robot_state_pub = rospy.Publisher('/RobotState', RobotState, queue_size=10)
+    rospy.Subscriber('/odom', Odometry, odom_callback, robot_state_pub, queue_size=1)
 
     while not rospy.is_shutdown():
+        try:
+            x = float(input("Enter the x coordinate: "))
+            y = float(input("Enter the y coordinate: "))
+        except ValueError:
+            print("Please enter a number.")
+            continue
+        send_goal(client, x, y)
 
-        rospy.sleep(1)
+        while not rospy.is_shutdown() and client.get_state() in (GoalStatus.PENDING, GoalStatus.ACTIVE):
+            answer = input("Type 'c' to cancel, or press Enter to check the status: ")
+            if answer.strip().lower() == 'c':
+                goal_cancel_(client)
+                break
+        if client.get_state() == GoalStatus.SUCCEEDED:
+            print("Goal reached.")
 
-        #set a goal
-        #print ("Set a goal !")
 
-        #x = float(input("Enter the x coordinate: "))
-        #y = float(input("Enter the y coordinate: "))
-
-        #send_goal(client, x, y)
-      
 if __name__ == '__main__':
     try:
         main()
     except rospy.ROSInterruptException:
-        print("program interrupted before completion", file=sys.stderr)
+        print("Program interrupted before completion", file=sys.stderr)
         pass
-
-
